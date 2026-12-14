@@ -1,0 +1,9 @@
+{% extends "dash.html" %}
+{% block panel %}
+<h2>Activity</h2>
+<p class="muted">Your last 100 actions.</p>
+<article class="card">
+{% for i in items %}<div class="row line"><span>{{ i.text }}</span><small>{{ i.time }}</small></div>
+{% else %}<p>Nothing yet.</p>{% endfor %}
+</article>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "dash.html" %}
+{% block panel %}
+<h2>Account</h2>
+<article class="card">
+  <h3>Change password</h3>
+  <form method="post" action="{{ url_for('change_password') }}" class="stack">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label>Current password<input type="password" name="password" required autocomplete="current-password"></label>
+    <label>New password<input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+    <button>Change password</button>
+  </form>
+</article>
+<article class="card">
+  <h3>Delete account</h3>
+  <p>This permanently removes {{ user.email }} and {{ sites|length }} site(s).</p>
+  <form method="post" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <input type="password" name="password" placeholder="Your password" aria-label="Your password" required>
+    <button class="danger">Delete my account</button>
+  </form>
+</article>
+{% endblock %}

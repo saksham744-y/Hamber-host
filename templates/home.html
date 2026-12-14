@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block body %}
+<main>
+{% include "storm.html" %}
+<section class="hero">
+  <span class="pill">Static hosting &middot; your own subdomain</span>
+  <button type="button" class="strike" data-strike aria-label="Strike lightning"><img class="hammer" src="{{ url_for('static', filename='hammer.png') }}" alt="Hamber hammer logo"></button>
+  <h1>HAMBER<span>.host</span></h1>
+  <p>Upload your website. Get your own address in seconds.</p>
+  <form class="claim" data-check action="{{ url_for('new_site') }}">
+    <input name="name" autocomplete="off" spellcheck="false" placeholder="yourname" aria-label="Site name" required maxlength="63" pattern="[A-Za-z0-9\-]+" autocapitalize="none">
+    <span>.{{ base }}</span>
+    <button>Claim</button>
+  </form>
+  <p class="avail" id="avail" role="status"></p>
+</section>
+<div class="marquee" aria-hidden="true"><div>{% for n in range(2) %}<span>HTML sites</span><span>Python Flask</span><span>Version history</span><span>Private sites</span><span>Live editor</span><span>Analytics</span><span>QR sharing</span>{% endfor %}</div></div>
+<section class="showcase reveal">
+  <div class="term" aria-hidden="true">
+    <div class="term-bar"><i></i><i></i><i></i><span>hamber deploy</span></div>
+    <pre id="term">$ upload my-site.zip
+&#10003; unpacked
+&#10003; published
+&#10003; live at my-site.{{ base }}</pre>
+  </div>
+  <div>
+    <h2>From folder to live site</h2>
+    <ol class="timeline">
+      <li><b>Claim a name</b><span>Pick yourname.{{ base }}.</span></li>
+      <li><b>Upload</b><span>HTML websites or Python Flask apps.</span></li>
+      <li><b>Manage</b><span>Edit, restore, protect and measure.</span></li>
+    </ol>
+  </div>
+</section>
+<h2 class="section reveal">Everything in one place</h2>
+<section class="features">
+  <article class="card"><b class="num">01</b><h3>Drag, drop, live</h3><p>Drop zips, files or folders, or start from a template.</p></article>
+  <article class="card"><b class="num">02</b><h3>Know your visitors count</h3><p>See page views for every site, day by day.</p></article>
+  <article class="card"><b class="num">03</b><h3>Undo any update</h3><p>Restore an earlier version of your site in one click.</p></article>
+</section>
+<section class="features">
+  <article class="card"><b class="num">04</b><h3>Python Flask apps</h3><p>Run a real backend, with logs and restart.</p></article>
+  <article class="card"><b class="num">05</b><h3>Private sites</h3><p>Put a password on any site, or pause it.</p></article>
+  <article class="card"><b class="num">06</b><h3>Share instantly</h3><p>Copy the link or show a QR code.</p></article>
+</section>
+<section class="faq reveal">
+  <h2>Questions</h2>
+  <details class="card"><summary>What can I upload?</summary><p>HTML, CSS, JavaScript and any other files, or a Flask app with app.py.</p></details>
+  <details class="card"><summary>Can I undo an update?</summary><p>Yes. The last 5 versions of each site are kept under History.</p></details>
+  <details class="card"><summary>Do you track my visitors?</summary><p>Only page view counts are stored.</p></details>
+</section>
+<footer>HAMBER.host</footer>
+</main>
+{% endblock %}

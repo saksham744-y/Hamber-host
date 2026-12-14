@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Hamber.host{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.png', v=3) }}">
+<script>try{document.documentElement.dataset.theme=localStorage.theme||"dark"}catch(e){}</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="progressline" aria-hidden="true"></div>
+<header>
+  <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt=""><b>HAMBER<span>.host</span></b></a>
+  <nav class="topnav">
+    <button type="button" class="nav-item" data-theme-toggle aria-label="Switch light or dark theme" title="Light / dark">&#9681;</button>
+  {% if user %}
+    <button type="button" class="nav-item kbd" data-palette title="Quick menu (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14M20 20l-4-4"/></svg><span>Ctrl K</span></button>
+    <a class="nav-item primary" href="{{ url_for('dashboard') }}" aria-label="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Dashboard</span></a>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="nav-item out" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg><span>Log out</span></button></form>
+  {% else %}
+    <a class="nav-item primary" href="{{ url_for('login') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H4"/></svg><span>Log in</span></a>
+  {% endif %}
+  </nav>
+</header>
+{% for m in get_flashed_messages() %}<p class="flash" role="status">{{ m }}</p>{% endfor %}
+{% block body %}{% endblock %}
+<button type="button" id="totop" aria-label="Back to top">&#8593;</button>
+<div id="toast" role="status"></div>
+<dialog id="qrbox"><img alt="QR code for your site"><form method="dialog"><button>Close</button></form></dialog>
+{% if user %}
+<dialog id="palette" aria-label="Quick menu">
+  <input type="search" placeholder="Jump to..." aria-label="Jump to">
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('new_site') }}">New site</a>
+    <a href="{{ url_for('analytics') }}">Analytics</a><a href="{{ url_for('history_page') }}">History</a>
+    {% for n in owned %}<a href="{{ url_for('files_page', site=n) }}">Edit {{ n }}</a><a href="{{ site_url(n) }}" target="_blank" rel="noopener">Visit {{ n }}</a>{% endfor %}
+  </nav>
+</dialog>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "dash.html" %}
+{% block panel %}
+<h2>Version history</h2>
+<p class="muted">The last 5 versions of each site are kept. Restore one if an update breaks something.</p>
+{% for r in rows %}
+<article class="card">
+  <h3>{{ r.name }}.{{ base }}</h3>
+  {% for v in r.versions %}
+  <form method="post" action="{{ url_for('restore', name=r.name) }}" class="row line" data-confirm="Restore the version from {{ v.when }}?">
+    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="version" value="{{ v.id }}">
+    <span>Saved {{ v.when }} &middot; {{ v.files }} files</span><button class="ghost">Restore</button>
+  </form>
+  {% else %}<p class="muted">No earlier versions yet. One is saved each time you change the site.</p>{% endfor %}
+</article>
+{% else %}<p class="card">Publish a site first.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block body %}
+<main class="wide">
+{% if done %}
+  <div class="card center">
+    <h2>Your site is live</h2>
+    <p><a class="url" href="{{ site_url(done) }}" target="_blank" rel="noopener">{{ done }}.{{ base }}</a></p>
+    <a class="button" href="{{ url_for('dashboard') }}">Go to dashboard</a>
+  </div>
+{% else %}
+  <h2>Publish a new site</h2>
+  <form method="post" enctype="multipart/form-data" data-progress>
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <label class="namerow">Site name
+      <span class="claim" data-check><input name="name" autocomplete="off" spellcheck="false" value="{{ name }}" required maxlength="63" pattern="[a-z0-9\-]+" autocapitalize="none"><span>.{{ base }}</span></span>
+    </label>
+    <p class="avail" id="avail" role="status"></p>
+    <fieldset class="kinds"><legend>What are you uploading?</legend>
+      <label class="card"><input type="radio" name="kind" value="static" checked> <img class="tech" src="{{ url_for('static', filename='html5.svg') }}" alt=""> <b>HTML website</b><small>HTML, CSS, JavaScript. Needs index.html.</small></label>
+      <label class="card"><input type="radio" name="kind" value="python" {% if python_mode == 'off' %}disabled{% endif %}> <img class="tech" src="{{ url_for('static', filename='python.svg') }}" alt=""> <b>Python Flask app</b><small>{% if python_mode == 'off' %}Not enabled on this server.{% else %}Needs app.py with app = Flask(__name__).{% endif %}</small></label>
+    </fieldset>
+    <div class="steps">
+      <section class="card drop" id="drop"><b>1</b><h3>Choose file</h3>
+        <div class="zone">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+          <p>Drag files or a folder here</p>
+          <div class="picks">
+            <label class="pick">Files or zip<input class="vh" type="file" name="files" id="files" multiple></label>
+            <label class="pick">Folder<input class="vh" type="file" id="folder" webkitdirectory></label>
+          </div>
+        </div></section>
+      <section class="card"><b>2</b><h3>Upload file</h3><p id="picked">Nothing chosen yet.</p><ul id="list"></ul>
+        <button>Upload</button><progress max="100" value="0" hidden></progress></section>
+      <section class="card"><b>3</b><h3>Get domain</h3><p>Your address will be<br><strong id="preview">{{ name or 'abc' }}.{{ base }}</strong></p></section>
+    </div>
+    <h3>No files? Start from a template</h3>
+    <div class="actions">
+      {% for key, t in templates.items() %}<button class="ghost" name="template" value="{{ key }}" formnovalidate>{{ t[0] }}</button>{% endfor %}
+      {% if python_mode != 'off' %}<button class="ghost" name="template" value="flask" formnovalidate>Flask starter</button>{% endif %}
+    </div>
+  </form>
+  {% endif %}
+</main>
+{% endblock %}

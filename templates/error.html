@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{{ home }}static/favicon.png?v=3">
+<title>{{ code }} {{ title }}</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;padding:20px;font-family:system-ui,sans-serif;color:#e8eef8;background:radial-gradient(circle at 50% 30%,#17305a,#0a0f1a 65%)}
+h1{font-size:clamp(90px,24vw,190px);margin:0;line-height:1;font-weight:900;color:#3da5ff;text-shadow:0 0 40px rgba(61,165,255,.6)}
+p{color:#93a3bd}a{display:inline-block;margin:6px;padding:10px 20px;border-radius:10px;border:1px solid #3da5ff;color:#3da5ff;text-decoration:none;font-weight:700}
+.bolt-hammer{display:block;margin:0 auto;width:190px;cursor:pointer;filter:drop-shadow(0 0 26px rgba(61,165,255,.7));animation:float 4s ease-in-out infinite}
+.shake{animation:shake .4s!important}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-5deg)}75%{transform:translateX(8px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.bolt-hammer{animation:none}}
+h1{animation:flicker 5s infinite}@keyframes flicker{0%,92%,100%{opacity:1}94%{opacity:.75}}
+@media(prefers-reduced-motion:reduce){h1{animation:none}}
+a.main{background:#3da5ff;color:#05101f}
+</style></head>
+<body>{% include "storm.html" %}
+<main style="position:relative;z-index:1"><img class="bolt-hammer" data-strike src="data:image/png;base64,{{ hammer }}" alt="Hamber hammer. Click for lightning"><h1>{{ code }}</h1><h2>{{ title }}</h2><p>{{ text }}</p>
+{% if claim %}<a class="main" href="{{ home }}new?name={{ claim }}">Claim {{ claim }}</a>{% endif %}
+<a href="{{ home }}">Go to Hamber.host</a></main></body></html>

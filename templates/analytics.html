@@ -1,0 +1,14 @@
+{% extends "dash.html" %}
+{% block panel %}
+<h2>Analytics</h2>
+<p class="muted">Page views over the last 14 days. No visitor details are stored.</p>
+{% for r in rows %}
+{% set top = r.days|map(attribute=1)|max %}
+<article class="card">
+  <div class="row"><h3>{{ r.name }}.{{ base }}</h3><b>{{ r.total }} total views</b></div>
+  <div class="chart">
+  {% for day, n in r.days %}<div class="col" title="{{ day }}: {{ n }} views"><span>{{ n or '' }}</span><i style="height:{{ (n / top * 100) if top else 0 }}px"></i><small>{{ day[:2] }}</small></div>{% endfor %}
+  </div>
+</article>
+{% else %}<p class="card">Publish a site first.</p>{% endfor %}
+{% endblock %}

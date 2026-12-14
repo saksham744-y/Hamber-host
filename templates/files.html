@@ -1,0 +1,32 @@
+{% extends "dash.html" %}
+{% block panel %}
+<h2>Edit file</h2>
+{% if sites %}
+<form class="row" action="{{ url_for('files_page') }}">
+  <select name="site" aria-label="Site" onchange="this.form.submit()">{% for s in sites %}<option {% if s.name == name %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select>
+  <noscript><button>Open</button></noscript>
+</form>
+<form method="post" action="{{ url_for('file_new') }}" class="row">
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="site" value="{{ name }}">
+  <input name="path" placeholder="New file, e.g. about.html or 404.html" aria-label="New file name" required><button class="ghost">Create file</button>
+</form>
+<p class="chips">{% for f in files %}<a href="{{ url_for('files_page', site=name, path=f) }}" {% if f == path %}class="on"{% endif %}>{{ f }}</a>{% endfor %}</p>
+{% if text is not none %}
+<form method="post" class="stack">
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="site" value="{{ name }}"><input type="hidden" name="path" value="{{ path }}">
+  <div class="split">
+<div class="editor"><div class="bar"><span>{{ path }}</span><span id="state">Saved</span></div><div class="code"><pre id="nums" aria-hidden="true"></pre><textarea name="text" wrap="off" rows="22" spellcheck="false" aria-label="File contents">
+{{ text }}</textarea></div></div>
+{% if kind == 'static' and path.endswith(('.html', '.htm')) %}<iframe id="live" sandbox="allow-scripts" title="Live preview" data-base="{{ site_url(name) }}"></iframe>{% endif %}
+</div>
+  <button>Save changes (Ctrl+S)</button>
+</form>
+{% if path != main %}
+<form method="post" action="{{ url_for('file_delete') }}" data-confirm="Delete {{ path }}?">
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="site" value="{{ name }}"><input type="hidden" name="path" value="{{ path }}">
+  <button class="danger">Delete this file</button>
+</form>
+{% endif %}
+{% endif %}
+{% else %}<p class="card">Publish a site first.</p>{% endif %}
+{% endblock %}

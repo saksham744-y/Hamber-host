@@ -1,0 +1,5 @@
+{% extends "dash.html" %}
+{% block panel %}
+<div class="row"><h2>Logs: {{ name }}</h2><a class="button ghost" href="{{ url_for('logs', name=name) }}">Refresh</a></div>
+<pre class="card logs">{{ text or 'No output yet. Visit the site to start the app.' }}</pre>
+{% endblock %}

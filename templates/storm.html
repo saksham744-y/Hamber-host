@@ -1,0 +1,46 @@
+<canvas id="storm" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0"></canvas>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.getElementById('storm'), c = canvas.getContext('2d');
+  let last = 0, fade;
+
+  function bolt(x, y, tx, ty, width) {
+    const steps = 18;
+    c.lineWidth = width; c.beginPath(); c.moveTo(x, y);
+    for (let i = 1; i <= steps; i++) {
+      x += (tx - x) / (steps + 1 - i) + (i < steps ? Math.random() * 70 - 35 : 0);
+      y += (ty - y) / (steps + 1 - i);
+      c.lineTo(x, y);
+      if (width > 2 && i % 5 === 0) {            // side branch
+        c.stroke();
+        bolt(x, y, x + Math.random() * 240 - 120, y + 60 + Math.random() * 100, 1.2);
+        c.lineWidth = width; c.beginPath(); c.moveTo(x, y);
+      }
+    }
+    c.stroke();
+  }
+
+  function strike(target) {
+    if (Date.now() - last < 900) return;          // never flash rapidly
+    last = Date.now();
+    const w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+    c.strokeStyle = document.documentElement.dataset.theme === 'light' ? '#3b82f6' : '#d6efff'; c.shadowColor = '#3da5ff'; c.shadowBlur = 28; c.lineJoin = 'round';
+    let tx = Math.random() * w, ty = h * (.45 + Math.random() * .4);
+    if (target) { const r = target.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; }
+    bolt(tx + Math.random() * 400 - 200, 0, tx, ty, 3.5);
+    if (target) bolt(Math.random() * w, 0, tx, ty, 2.5);
+    c.fillStyle = 'rgba(61,165,255,.07)'; c.fillRect(0, 0, w, h);
+    clearTimeout(fade);
+    canvas.style.transition = 'none'; canvas.style.opacity = 1;
+    fade = setTimeout(() => { canvas.style.transition = 'opacity .8s'; canvas.style.opacity = 0; }, 160);
+  }
+
+  const next = () => setTimeout(() => { if (!document.hidden) strike(); next(); }, 2500 + Math.random() * 3500);
+  document.querySelectorAll('[data-strike]').forEach(el => el.addEventListener('click', () => {
+    strike(el); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400);
+  }));
+  setTimeout(() => strike(document.querySelector('[data-strike]')), 500);
+  next();
+})();
+</script>

@@ -1,0 +1,58 @@
+{% extends "dash.html" %}
+{% block panel %}
+<div class="row"><h2>Your host</h2><a class="button" href="{{ url_for('new_site') }}">+ New site</a></div>
+<div class="stats">
+  <div class="card"><p>Sites</p><strong>{{ sites|length }}</strong></div>
+  <div class="card"><p>Page views</p><strong data-count>{{ views }}</strong></div>
+  <div class="card"><p>Files</p><strong>{{ files }}</strong></div>
+  <div class="card"><p>Storage used</p><strong>{{ used|filesizeformat }}</strong></div>
+</div>
+{% if sites|length > 1 %}<input class="search" type="search" placeholder="Search your sites" aria-label="Search your sites">{% endif %}
+<div class="grid">
+{% for s in sites %}
+<article class="card site" data-name="{{ s.name }}">
+  {% if s.lock %}<div class="preview locked"><span>&#128274; Password protected</span></div>
+  {% elif s.kind == 'python' %}<div class="preview locked"><span>&#128013; Python Flask app{% if python_mode == 'off' %} (disabled){% endif %}</span></div>
+  {% else %}<div class="preview"><iframe src="{{ site_url(s.name) }}?preview=1" sandbox loading="lazy" tabindex="-1" title="Preview of {{ s.name }}"></iframe></div>{% endif %}
+  <a class="url" href="{{ site_url(s.name) }}" target="_blank" rel="noopener">{{ s.name }}.{{ base }}</a>
+  <p><span class="dot {% if s.paused == 'yes' %}off{% endif %}"></span>{{ 'Paused' if s.paused == 'yes' else 'Live' }} &middot; {{ 'Python' if s.kind == 'python' else 'HTML' }} &middot; {{ s.views }} views &middot; {{ s.files }} files &middot; {{ s.bytes|filesizeformat }}<br>Updated {{ s.updated }}</p>
+  <div class="actions">
+    <a class="button" href="{{ site_url(s.name) }}" target="_blank" rel="noopener">Visit</a>
+    <button type="button" class="ghost" data-copy="{{ site_url(s.name) }}">Copy link</button>
+    <a class="button ghost" href="{{ url_for('files_page', site=s.name) }}">Edit files</a>
+    <a class="button ghost" href="{{ url_for('download', name=s.name) }}">Download</a>
+  </div>
+  <div class="actions">
+    <button type="button" class="ghost" data-qr="{{ url_for('qr', name=s.name) }}">QR code</button>
+    <form method="post" action="{{ url_for('pause', name=s.name) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="ghost">{{ 'Resume' if s.paused == 'yes' else 'Pause' }}</button></form>
+  </div>
+  {% if s.kind == 'python' %}<div class="actions">
+    <a class="button ghost" href="{{ url_for('logs', name=s.name) }}">Logs</a>
+    <form method="post" action="{{ url_for('restart', name=s.name) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="ghost">Restart</button></form>
+  </div>{% endif %}
+  <details><summary>Settings: rename, copy, password</summary>
+    {% for action, label, hint in [('rename','Rename','new-name'),('duplicate','Duplicate','copy-name')] %}
+    <form method="post" action="{{ url_for(action, name=s.name) }}" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input name="new" placeholder="{{ hint }}" aria-label="{{ label }} {{ s.name }}" maxlength="63" required autocapitalize="none"><button class="ghost">{{ label }}</button>
+    </form>
+    {% endfor %}
+    <form method="post" action="{{ url_for('lock_site', name=s.name) }}" class="row">
+      <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="password" name="password" placeholder="Site password" aria-label="Site password" autocomplete="new-password">
+      <button class="ghost" name="action" value="lock">Protect</button>
+      {% if s.lock %}<button class="danger" name="action" value="unlock">Remove password</button>{% endif %}
+    </form>
+  </details>
+  <details><summary>Upload a new version</summary>
+    <form method="post" action="{{ url_for('reupload', name=s.name) }}" enctype="multipart/form-data" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <input type="file" name="files" multiple required aria-label="Files or zips">
+      <select name="mode" aria-label="Upload mode"><option value="replace">Replace the whole site</option><option value="add">Add or overwrite files</option></select>
+      <button>Upload</button>
+    </form>
+  </details>
+</article>
+{% else %}
+<div class="card empty"><img src="{{ url_for('static', filename='hammer.png') }}" alt=""><h3>No sites yet</h3><p>Publish your first one in under a minute.</p><a class="button" href="{{ url_for('new_site') }}">+ New site</a></div>
+{% endfor %}
+</div>
+{% endblock %}

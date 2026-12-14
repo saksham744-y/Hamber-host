@@ -1,0 +1,13 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="dash">
+  <aside>
+    {% set icons = {'activity': 'M3 12h4l3-8 4 16 3-8h4', 'home': 'M3 11l9-8 9 8M5 10v10h14V10', 'analytics': 'M4 20V10M10 20V4M16 20v-7M22 20H2', 'history': 'M4 12a8 8 0 108-8 8 8 0 00-7 4M4 3v5h5M12 8v5l3 2', 'files': 'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3', 'delete': 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', 'account': 'M12 4a4 4 0 100 8 4 4 0 000-8M4 21c1-5 15-5 16 0'} %}
+    {% for key, label, ep in [('home','Home','dashboard'),('analytics','Analytics','analytics'),('history','History','history_page'),('files','Edit file','files_page'),('activity','Activity','activity'),('delete','Delete site','delete_page'),('account','Account','account')] %}
+    <a href="{{ url_for(ep) }}" {% if tab == key %}class="on" aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icons[key] }}"/></svg>{{ label }}</a>
+    {% endfor %}
+    <small>{{ user.email }}</small>
+  </aside>
+  <main>{% block panel %}{% endblock %}</main>
+</div>
+{% endblock %}
